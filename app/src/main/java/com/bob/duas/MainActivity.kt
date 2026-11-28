@@ -3,7 +3,10 @@ package com.bob.duas
 import android.Manifest
 import android.app.Activity
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.RingtoneManager
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -55,6 +58,17 @@ class MainActivity : Activity() {
 
         Scheduler.scheduleNext(this)
         render()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 77 && resultCode == RESULT_OK && data != null) {
+            val uri: Uri? = data.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            Store.setSound(this, uri?.toString())
+            Notifier.ensureChannel(this)
+            render()
+        }
     }
 
     override fun onResume() {
@@ -125,6 +139,18 @@ class MainActivity : Activity() {
         val p2 = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         p2.leftMargin = dp(8)
         row.addView(b2, p2)
+
+        panel.addView(tv("Sound: " + Notifier.soundTitle(this), 13f, mute), lp(10))
+        val b3 = button("Change sound", false) {
+            val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+            i.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+            i.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Choose alarm sound")
+            i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+            i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+            i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Notifier.soundUri(this))
+            startActivityForResult(i, 77)
+        }
+        panel.addView(b3, lp(6))
 
         var nights = 0
         var total = 0

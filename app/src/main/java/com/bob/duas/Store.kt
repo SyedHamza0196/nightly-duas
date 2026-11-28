@@ -16,6 +16,12 @@ object Store {
         p(c).edit().putInt("h", h).putInt("m", m).apply()
     }
 
+    fun sound(c: Context): String? = p(c).getString("sound", null)
+
+    fun setSound(c: Context, uri: String?) {
+        p(c).edit().putString("sound", uri).apply()
+    }
+
     fun mask(c: Context, night: Int): Int = p(c).getInt("n$night", 0)
 
     fun toggle(c: Context, night: Int, index: Int) {
