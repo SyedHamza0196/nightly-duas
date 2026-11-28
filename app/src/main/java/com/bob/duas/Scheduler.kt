@@ -34,7 +34,11 @@ object Scheduler {
                 .toEpochMilli()
             if (at > now) {
                 // setAlarmClock needs no special permission and fires even in Doze.
-                am.setAlarmClock(AlarmManager.AlarmClockInfo(at, showIntent(c)), pi)
+                try {
+                    am.setAlarmClock(AlarmManager.AlarmClockInfo(at, showIntent(c)), pi)
+                } catch (e: SecurityException) {
+                    // Permission missing: never crash the app because of it.
+                }
                 return
             }
         }
